@@ -15,9 +15,19 @@ public class MainActivity extends AppCompatActivity {
     void testScapix() {
         TextView tv = (TextView) findViewById(R.id.scapixText);
 
+        Session ss = new Session((byte b) -> {
+            return (short)77;
+        }, 55);
+
         Contact c = new Contact();
         c.name("Hello Scapix");
         tv.setText(c.name());
+
+        Contact.Function0 f2 = c.returnFunc();
+        Contact c2 = f2.call(c);
+
+        c.nullFunc(()->{});
+        c.nullFunc(null);
 
         Session s = new Session();
         s.addContact(c);
@@ -27,6 +37,15 @@ public class MainActivity extends AppCompatActivity {
         int[] ii = s.ints(new int[]{10, 20, 30});
 //      s.testInt(true,true,true,0,0,0);
         tv.setText(str);
+
+        try
+        {
+            s.throwException();
+        }
+        catch(Exception e)
+        {
+            System.out.println("caught exception in java: " + e.getMessage());
+        }
 
         s.connect((java.lang.String p1, Contact[] p2) -> 5);
 

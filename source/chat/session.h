@@ -7,6 +7,7 @@ chat/session.h
 #ifndef CHAT_SESSION_H
 #define CHAT_SESSION_H
 
+#include <thread>
 #include <string>
 #include <vector>
 #include <functional>
@@ -17,8 +18,16 @@ chat/session.h
 #include <unordered_set>
 #include <scapix/bridge/object.h>
 #include <chat/contact.h>
+#include <chat/enum3.h>
+#include <chat/struct3.h>
 
 #include <iostream>
+
+#ifdef SCAPIX_BRIDGE_java
+#include <scapix/jni/env.h>
+#endif
+
+enum class global_enum { first = 5, second = 20 };
 
 namespace chat {
 
@@ -29,6 +38,36 @@ using integer16 = std::int16_t;
 class session : public scapix::bridge::object<session>
 {
 public:
+
+	void send_bool(bool){}
+	void send_byte(std::uint8_t){}
+
+	bool ret_bool() { return {}; }
+	std::uint8_t ret_byte() { return {}; }
+
+	std::vector<global_enum> vector_enum(std::vector<global_enum> v)
+	{
+		return v;
+	}
+
+	using func = const std::function<std::int16_t(std::int8_t)>;
+	session(const func f, int n)
+	{
+		std::thread([&](func f)
+		{
+			std::cout << "C++ thread lambda 1: " << n << "\n" << std::flush;
+
+			#ifdef SCAPIX_BRIDGE_java
+			scapix::jni::attach_current_thread();
+			#endif
+
+			f(n);
+
+			std::cout << "C++ thread lambda 2: " << n << "\n" << std::flush;
+
+			// detach_current_thread() is automatically called on thread exit.
+		}, f).join();
+	}
 
 	using integer32 = std::int32_t;
 
@@ -55,6 +94,8 @@ public:
 	enum_type1 enum_test1(enum_type1, enum_type2) { return one; }
 	enum_type2 enum_test2(enum_type1, enum_type2) { return enum_type2::one; }
 
+	enum3 test_enum3(enum3, struct3) { return enum3::value1; }
+
 	const std::string& ref_test(const std::string&, std::string&&) { return name; }
 	void int_test3(std::int8_t&&, std::int16_t&&, std::int32_t&&, std::int64_t&&, integer16&&, integer32&&) {}
 
@@ -76,7 +117,7 @@ public:
 	void synchronized() {}
 
 	// test python keywords
-    
+
 	void global() {}
 	void del() {}
 
@@ -123,7 +164,7 @@ public:
 	std::unordered_set<std::string> unordered_set(std::unordered_set<std::string> s) { return s; }
 
 	std::vector<std::shared_ptr<contact>> tags(std::vector<std::shared_ptr<contact>> tags) { return contacts_; }
-	std::vector<int> ints(std::vector<int> ints) { return ints; }
+	std::vector<int> ints(std::vector<int> ints) { ints.push_back(100); ints.push_back(200); ints[0] = -5; return ints; }
 	std::vector<std::string> strings(std::vector<std::string>) { return {}; }
 
 	void add_contact(std::shared_ptr<contact> contact);
@@ -233,7 +274,7 @@ public:
 	void add_session2(std::shared_ptr<session2> session) {}
 
 };
-    
+
 } // namespace chat
 
 #endif // CHAT_SESSION_H

@@ -10,6 +10,13 @@ public final class Chat
 		Model model = new Model();
 		Contact contact = new Contact();
 
+		var f2 = contact.returnFunc();
+		Contact c2 = f2.call(contact);
+		System.out.println("c2.id=" + c2.id() + ", c2.name=" + c2.name());
+
+		contact.nullFunc(()->{});
+		contact.nullFunc(null);
+
 		System.out.println("1");
 		contact.name("hello world");
 		System.out.println("2");
@@ -19,6 +26,24 @@ public final class Chat
 		session.testException(() -> {
 			session.throwException();
 		});
+
+		try
+		{
+			session.throwException();
+		}
+		catch(Exception e)
+		{
+			System.out.println("caught exception in java: " + e.getMessage());
+		}
+
+		try
+		{
+			session.throwInt();
+		}
+		catch(Exception e)
+		{
+			System.out.println("caught exception2 in java: " + e.getMessage());
+		}
 
 		java.util.TreeMap<Integer,String> map2 = new java.util.TreeMap<Integer,String>();
 		map2.put(1, "one");
@@ -58,6 +83,11 @@ public final class Chat
 		s2.f1.buffer = new int[]{44, 55, 66};
 		Struct1 s1 = model.testStruct(s2);
 		System.out.println("s1.a=" + s1.a + ", s1.b=" + s1.b + ", s1.buffer=" + java.util.Arrays.toString(s1.buffer));
+
+		Struct2 s2r = model.testStruct2(s2);
+		System.out.println("s2r.callback: " + s2r.callback.call("s2r"));
+		Struct2 s22r = model.testStruct22(s2);
+		System.out.println("s22r.callback: " + s22r.callback.call("s22r"));
 
 		boolean[] vb = contact.vectorBool(new boolean[] { true, false, true, true, false, true });
 		System.out.println("vb = " + java.util.Arrays.toString(vb));

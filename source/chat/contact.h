@@ -43,6 +43,20 @@ class contact : public scapix::bridge::object<contact>
 {
 public:
 
+	std::function<std::shared_ptr<contact>(std::shared_ptr<contact>)> return_func()
+	{
+		return [](std::shared_ptr<contact> c)
+		{
+			return std::make_shared<contact>("test id", "test name");
+		};
+	}
+
+	void null_func(std::function<void()> func)
+	{
+		if (func)
+			func();
+	}
+
 	std::vector<bool> vector_bool(std::vector<bool> v)
 	{
 		v.push_back(true);

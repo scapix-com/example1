@@ -13,6 +13,14 @@ chat/model.h
 
 namespace chat {
 
+class empty : public scapix::bridge::object<empty>
+{
+public:
+
+	empty() = delete;
+
+};
+
 struct struct1
 {
 	std::int32_t a;
@@ -52,6 +60,25 @@ public:
 		p.f1.buffer.push_back(77);
 		auto s = p.callback(p.strings[0]);
 		return p.f1;
+	}
+
+	struct2 test_struct2(struct2 p)
+	{
+		p.f1.a++;
+		p.f1.b += " back from C++";
+		p.f1.buffer.push_back(78);
+		auto s = p.callback(p.strings[0]);
+		return p;
+	}
+
+	struct2 test_struct22(struct2 p)
+	{
+		p.f1.a++;
+		p.f1.b += " back from C++";
+		p.f1.buffer.push_back(79);
+		auto s = p.callback(p.strings[0]);
+		p.callback = [](std::string s){ return s + "22"; };
+		return p;
 	}
 
 	data test_struct(data d)

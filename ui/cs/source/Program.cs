@@ -42,11 +42,11 @@ namespace Chat
 
             var m = new Model();
             var p1 = new Struct2();
-            p1.strings = new string[] { "hello1", "hello2" };
-            p1.callback = (string str) => {
+            p1.Strings = new string[] { "hello1", "hello2" };
+            p1.Callback = (string str) => {
                 return str + " from C#";
             };
-            p1.f1 = new Struct1 { a = 55, b = "hello", buffer = new uint[] { 33, 44 } };
+            p1.F1 = new Struct1 { A = 55, B = "hello", Buffer = new uint[] { 33, 44 } };
 
             var p2 = m.TestStruct(p1);
 
