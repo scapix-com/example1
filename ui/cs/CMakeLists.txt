@@ -17,7 +17,9 @@ set(CMAKE_CSharp_FLAGS_RELEASE "${CMAKE_CSharp_FLAGS_RELEASE} /define:NDEBUG")
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/source/*")
 source_group(TREE "${CMAKE_CURRENT_LIST_DIR}/source" FILES ${sources})
 
-add_executable(chat ${sources})
+scapix_get_cs_sources(chatlib_sources chatlib)
+
+add_executable(chat ${sources} ${chatlib_sources})
 
 set_target_properties(chat PROPERTIES
   VS_DOTNET_REFERENCES "System;System.Windows.Forms;System.Data;System.Drawing;"
@@ -25,6 +27,5 @@ set_target_properties(chat PROPERTIES
 )
 
 target_link_libraries(chat PRIVATE chatlib)
-scapix_fix_sources(chatlib)
 
 set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT chat)

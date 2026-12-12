@@ -5,20 +5,15 @@ project(chat)
 find_package(Java COMPONENTS Development)
 include(UseJava)
 
-scapix_fix_sources(chatlib)
-
 file(GLOB_RECURSE sources CONFIGURE_DEPENDS "*.java")
-get_target_property(generated_sources chatlib INTERFACE_SOURCES)
-get_target_property(scapix_jni_sources scapix::jni SCAPIX_JNI_JAVA_SOURCES)
-get_target_property(scapix_jni_proguard_rules scapix::jni SCAPIX_JNI_PROGUARD_RULES)
+scapix_get_java_sources(chatlib_sources chatlib PROGUARD_RULES chatlib_proguard_rules)
 
 add_jar(chat
   SOURCES
     ${sources}
-    ${generated_sources}
-    ${scapix_jni_sources}
+    ${chatlib_sources}
   RESOURCES NAMESPACE "META-INF/proguard"
-    ${scapix_jni_proguard_rules}
+    ${chatlib_proguard_rules}
   MANIFEST
     ${CMAKE_CURRENT_SOURCE_DIR}/MANIFEST.MF
 )
