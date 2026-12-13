@@ -2,10 +2,18 @@ plugins {
     id 'com.android.application'
 }
 
+// Optional CMake initial cache file, set via 'cmakeInitialCache' in local.properties
+def localProperties = new Properties()
+def localPropertiesFile = rootProject.file('local.properties')
+if (localPropertiesFile.exists()) {
+    localPropertiesFile.withInputStream { localProperties.load(it) }
+}
+def cmakeInitialCache = localProperties.getProperty('cmakeInitialCache')
+
 android {
     namespace = 'com.example.chat'
     compileSdk = 37
-    ndkVersion = "29.0.14206865"
+    ndkVersion = "30.0.16248370"
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
@@ -19,7 +27,11 @@ android {
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         externalNativeBuild {
             cmake {
-                arguments "-DSCAPIX_BRIDGE=java"
+                arguments "-DSCAPIX_BRIDGE=java",
+                        "-DCMAKE_PROJECT_TOP_LEVEL_INCLUDES=${rootProject.file('../../cmake/cmodule.cmake').path.replace('\\', '/')}"
+                if (cmakeInitialCache) {
+                    arguments "-C${cmakeInitialCache}"
+                }
             }
         }
         ndk {
@@ -38,7 +50,7 @@ android {
     externalNativeBuild {
         cmake {
             path "../../../CMakeLists.txt"
-            version = "3.22.1+"
+            version = '3.28.0+'
         }
     }
     sourceSets {
